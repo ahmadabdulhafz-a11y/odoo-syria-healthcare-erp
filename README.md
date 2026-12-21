@@ -12,9 +12,33 @@
 - **التجهيزات الطبية**: Serial Numbers، الكفالة، زمن استجابة SLA، والصيانة الوقائية.
 
 ## التشغيل محليًا
+```bash
 python3 -m http.server 8080
+# ثم افتح http://localhost:8080
+```
 
 ## ملاحظات
-- هذه المعاينة واجهات ثابتة بـ HTML/CSS/JS فقط، بلا أي خادم أو قاعدة بيانات، ولا تحتوي أي مفاتيح أو أسرار.
-- جميع الأسماء والأسعار والبيانات تجريبية للعرض وليست بيانات سوق رسمية.
+- هذه المعاينة **واجهات ثابتة** بـ HTML/CSS/JS فقط، بلا أي خادم أو قاعدة بيانات، ولا تحتوي أي مفاتيح أو أسرار.
+- جميع الأسماء والأسعار والبيانات **تجريبية للعرض** وليست بيانات سوق رسمية.
 - النظام الحقيقي (كود Odoo 18 CE + الحزم الست + Docker) يُسلَّم منفصلًا.
+
+## ملاحظة أمنية: سياسة CSP والترويسات
+
+**CSP هنا في `meta` لأن GitHub Pages لا يدعم ترويسات HTTP مخصصة.** في بيئة Odoo الحقيقية تُضبط الترويسات على مستوى السيرفر/البروكسي، ومنها `frame-ancestors` و`X-Frame-Options` (وهما لا يعملان من داخل `meta` إطلاقًا).
+
+### الترويسات المطلوبة على السيرفر الحقيقي (Nginx / Odoo / Proxy)
+
+| الترويسة | القيمة المقترحة | الغرض |
+|---|---|---|
+| `Content-Security-Policy` | `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'` | منع XSS وحقن الموارد الخارجية وتقييد الإطارات |
+| `X-Frame-Options` | `DENY` | منع التأطير (Clickjacking) — بديل قديم لـframe-ancestors |
+| `X-Content-Type-Options` | `nosniff` | منع تخمين نوع المحتوى |
+| `Referrer-Policy` | `strict-origin-when-cross-origin` | تقليل تسريب الروابط |
+| `Permissions-Policy` | `geolocation=(), camera=(), microphone=()` | تعطيل الأذونات غير المستخدمة |
+| `Strict-Transport-Security` | `max-age=31536000; includeSubDomains` | فرض HTTPS |
+| `Cache-Control` | `no-store` لصفحات المرضى والـAPI | منع تخزين بيانات طبية في الكاش |
+
+### ملاحظات تنفيذ
+- الواجهة تبني كل النصوص الديناميكية كـ**عقد نصية** (`createTextNode`) لا كـ`innerHTML`، وحقول الإدخال تُهرَّب بـ`esc()` قبل وضعها في السمات.
+- توكن الـAPI التجريبي يُولَّد بـ`crypto.getRandomValues()` وليس `Math.random()`.
+- لا توجد أي مفاتيح أو أسرار في هذه المعاينة العامة؛ التوقيع الحقيقي يحدث على السيرفر من `.env`.
