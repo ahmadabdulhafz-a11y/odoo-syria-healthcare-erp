@@ -20,7 +20,7 @@
     pharmacies: D.pharmacies.map(p => Object.assign({}, p)),
     patients: D.patients.map(p => Object.assign({}, p, { visits: p.visits.map(v => Object.assign({}, v)) })),
     pharmacy: { q: '', filter: 'all', sort: 'fefo', alt: null, dispense: null },
-    warehouse: { pharmacyId: D.pharmacies[0].id, lines: [{ drugId: 'd03', qty: 24 }, { drugId: 'd05', qty: 30 }] },
+    warehouse: { pharmacyId: D.pharmacies[0].id, lines: [{ drugId: 'd03', qty: 12 }, { drugId: 'd05', qty: 20 }] },
     clinic: { patientId: D.patients[0].id, full: false, tab: 'emr', rx: [], issued: [] },
     lab: { patientId: D.patients[0].id, testId: D.tests[0].id, value: '', sample: null, results: [] },
     transport: {
@@ -33,7 +33,7 @@
 
   /* ---------------- helpers ---------------- */
   const $ = s => document.querySelector(s);
-  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const nf = n => new Intl.NumberFormat('en-US').format(Math.round(n));
   const sypTxt = n => nf(n) + ' ل.س';
   const usdTxt = n => '$' + (n / state.rate).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -185,7 +185,7 @@
       '<div class="grid g4">' +
       kpi(state.drugs.length, 'صنف دوائي في الدليل', 'مادة فعالة + بدائل') +
       kpi(soon, 'دفعة قاربت الانتهاء', 'خلال 120 يومًا') +
-      kpi(nf(stockValue / 1000) + ' ألف ل.س', 'قيمة المخزون', usdTxt(stockValue)) +
+      kpi(nf(stockValue / 1e6) + ' مليون ل.س', 'قيمة المخزون', usdTxt(stockValue)) +
       kpi(state.patients.length, 'ملفات مرضى', 'مشفّرة ومعزولة') +
       '</div>' +
       '<div class="grid g2" style="margin-top:14px">' +
@@ -396,7 +396,7 @@
 
     const issued = c.issued.length ? c.issued.map(r =>
       '<div class="audit-item"><div class="t"><span>' + r.code + '</span><span>' + fmtTime(r.at) + '</span></div>' +
-      '<b>' + r.patient + '</b><div class="note">' + r.lines + ' · ' + r.status + '</div></div>').join('')
+      '<b>' + esc(r.patient) + '</b><div class="note">' + esc(r.lines) + ' · ' + esc(r.status) + '</div></div>').join('')
       : '<div class="empty">لم تصدر روشتات في هذه الجلسة.</div>';
 
     return '' +
@@ -451,7 +451,7 @@
     const test = D.tests.find(t => t.id === l.testId);
     const flag = flagOf(test, l.value);
     const results = l.results.length ? l.results.map(r =>
-      '<tr><td class="mono">' + r.sample + '</td><td>' + r.patient + '</td><td>' + r.test + '</td><td><b>' + r.value + '</b> ' + r.unit + '</td>' +
+      '<tr><td class="mono">' + esc(r.sample) + '</td><td>' + esc(r.patient) + '</td><td>' + esc(r.test) + '</td><td><b>' + esc(r.value) + '</b> ' + esc(r.unit) + '</td>' +
       '<td><span class="badge ' + FLAG[r.flag][0] + '">' + FLAG[r.flag][1] + '</span></td><td class="small muted">' + fmtTime(r.at) + '</td></tr>').join('')
       : '<tr><td colspan="6" class="empty">لا نتائج محفوظة بعد.</td></tr>';
 
@@ -487,7 +487,7 @@
       '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><div><b>مخبر سوريا هيلث — تقرير تحاليل</b><div class="note">مشفى المواساة · دمشق</div></div>' +
       '<div class="note mono">' + (l.sample || 'LAB-—') + '</div></div>' +
       '<div class="stat-line"><span>المريض</span><b>' + pat.masked + ' · ' + pat.id + '</b></div>' +
-      (l.results.length ? l.results.map(r => '<div class="stat-line"><span>' + r.test + '</span><b>' + r.value + ' ' + r.unit + ' <span class="badge ' + FLAG[r.flag][0] + '">' + FLAG[r.flag][1] + '</span></b></div>').join('') : '<div class="empty">لا نتائج بعد.</div>') +
+      (l.results.length ? l.results.map(r => '<div class="stat-line"><span>' + esc(r.test) + '</span><b>' + esc(r.value) + ' ' + esc(r.unit) + ' <span class="badge ' + FLAG[r.flag][0] + '">' + FLAG[r.flag][1] + '</span></b></div>').join('') : '<div class="empty">لا نتائج بعد.</div>') +
       '<div class="note" style="margin-top:10px">القيم المرجعية معتمدة على البروفايل المخبري التجريبي. هذا التقرير للعرض فقط.</div>' +
       '</div></div>';
   }
@@ -499,9 +499,9 @@
     const t = state.transport;
     const cols = MSTATUS.map(st => {
       const cards = t.missions.filter(m => m.status === st).map(m =>
-        '<div class="mini-card"><b>' + m.id + ' · ' + m.type + '</b>' +
-        '<div class="meta">' + m.from + ' ← ' + m.to + '</div>' +
-        '<div class="meta">' + m.vehicle + ' · <span class="badge ' + (m.priority === 'حرجة' ? 'danger' : 'mute') + '">' + m.priority + '</span></div>' +
+        '<div class="mini-card"><b>' + esc(m.id) + ' · ' + esc(m.type) + '</b>' +
+        '<div class="meta">' + esc(m.from) + ' ← ' + esc(m.to) + '</div>' +
+        '<div class="meta">' + esc(m.vehicle) + ' · <span class="badge ' + (m.priority === 'حرجة' ? 'danger' : 'mute') + '">' + esc(m.priority) + '</span></div>' +
         '<div class="acts">' + (st !== 'مكتملة' ? '<button class="btn sm" type="button" data-act="mission-next" data-id="' + m.id + '">تقديم الحالة</button>' : '<span class="note">تمت</span>') + '</div></div>').join('');
       return '<div class="col"><h4><span>' + st + '</span><span class="pill">' + t.missions.filter(m => m.status === st).length + '</span></h4>' + (cards || '<div class="note">لا مهام</div>') + '</div>';
     }).join('');
@@ -631,7 +631,8 @@
       toast(ok ? 'السلسلة سليمة — ' + state.audit.length + ' قيدًا متصلًا' : 'كُسرت السلسلة عند قيد معدّل', ok ? 'ok' : 'err');
     },
     token: () => {
-      const t = 'shc_' + Array.from({ length: 8 }, () => Math.floor(Math.random() * 65536).toString(16).padStart(4, '0')).join('');
+      const rnd = new Uint16Array(8); (window.crypto || window.msCrypto).getRandomValues(rnd);
+      const t = 'shc_' + Array.from(rnd, x => x.toString(16).padStart(4, '0')).join('');
       $('#tokenBox').textContent = 'Authorization: Bearer ' + t + '\nX-Signature: ' + hash(t).repeat(4).slice(0, 32) + ' · exp 15m';
       log('النواة', 'توليد توكن API تجريبي', 'توكن وهمي للعرض — لا يوجد مفتاح حقيقي في الواجهة');
     },
