@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سوريا هيلث ERP — معاينة تفاعلية | 00-Odoo-Syria-Healthcare-ERP</title>
+<meta name="description" content="معاينة تفاعلية لنظام Odoo 18 CE الصحي للسوق السوري: ست حزم تخصصية، تسعير مزدوج SYP/USD، عمل بلا اتصال، وسجل تدقيق غير قابل للمسح.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">SH</div>
+      <div>
+        <b>سوريا هيلث ERP</b>
+        <span>syria_health_core · Odoo 18 CE</span>
+      </div>
+    </div>
+    <div class="nav-label">النواة والحزم</div>
+    <nav class="nav" id="nav"></nav>
+    <div class="sidebar-foot">
+      <div class="row"><span><span class="dot"></span>النواة تعمل</span><span id="footState">متصل</span></div>
+      <div class="row"><span>العملات</span><span>SYP / USD</span></div>
+      <div class="row"><span>سجل التدقيق</span><span id="footAudit">0</span></div>
+      <div class="row"><span>بيانات تجريبية للعرض</span><span>v1.0</span></div>
+    </div>
+  </aside>
+
+  <div class="content">
+    <header class="topbar">
+      <div class="crumb" id="crumb">النواة الصحية</div>
+      <div class="topbar-actions">
+        <div class="rate">
+          <label for="rate">سعر الصرف</label>
+          <input id="rate" type="number" min="100" step="50" value="11500" aria-label="سعر صرف الليرة مقابل الدولار">
+          <span>ل.س / $</span>
+        </div>
+        <button class="btn ghost" id="offlineBtn" data-act="offline" type="button">الوضع: متصل</button>
+        <button class="btn" data-act="audit" type="button">سجل التدقيق <span class="pill" id="auditCount">0</span></button>
+        <button class="btn ghost" data-act="theme" type="button" aria-label="تبديل الوضع الليلي">◐</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="view" id="view-overview"></section>
+      <section class="view" id="view-pharmacy"></section>
+      <section class="view" id="view-warehouse"></section>
+      <section class="view" id="view-clinic"></section>
+      <section class="view" id="view-lab"></section>
+      <section class="view" id="view-transport"></section>
+      <section class="view" id="view-equipment"></section>
+      <div class="footer-note">
+        <span>00-Odoo-Syria-Healthcare-ERP — معاينة واجهات فقط (Front-end demo). النظام الحقيقي يُشغَّل على Odoo 18 CE داخل Docker.</span>
+        <span>البيانات والأسعار المعروضة تجريبية لغرض العرض، وليست بيانات سوق رسمية.</span>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div id="modalHost"></div>
+<div class="drawer" id="drawer" aria-hidden="true"></div>
+<div id="toasts"></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
