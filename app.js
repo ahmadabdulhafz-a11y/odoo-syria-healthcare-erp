@@ -165,7 +165,7 @@
     const opts = d.batches.map(b => {
       const dead = daysTo(b.exp) < 0;
       return '<option value="' + esc(b.no) + '"' + (batch && batch.no === b.no ? ' selected' : '') + (dead ? ' disabled' : '') + '>' +
-        T(b.no + ' — ينتهي ' + b.exp + ' — متاح ' + b.qty + ' علبة' + (dead ? ' (منتهي — محظور)' : '')) + '</option>';
+        T(esc(b.no) + ' — ينتهي ' + esc(b.exp) + ' — متاح ' + esc(b.qty) + ' علبة' + (dead ? ' (منتهي — محظور)' : '')) + '</option>';
     }).join('');
     host.innerHTML = modal('صرف دواء — ' + T(d.brand),
       '<div class="grid g2">' +
@@ -287,7 +287,7 @@
 
     const total = state.cart.reduce((s, l) => s + l.unitPrice * l.qty, 0);
     const cart = state.cart.length ? state.cart.map((l, i) =>
-      '<div class="cart-line"><div><b>' + l.brand + '</b><div class="small muted">' + l.qty + ' ' + (l.unit === 'box' ? 'علبة' : 'شريط') + ' · دفعة ' + l.batch + '</div></div>' +
+      '<div class="cart-line"><div><b>' + T(l.brand) + '</b><div class="small muted">' + l.qty + ' ' + (l.unit === 'box' ? 'علبة' : 'شريط') + T(' · دفعة ' + l.batch) + '</div></div>' +
       '<div style="text-align:left"><div>' + price(l.unitPrice * l.qty) + '</div>' +
       '<button class="btn sm danger" type="button" data-act="cart-remove" data-i="' + i + '">حذف</button></div></div>'
     ).join('') : '<div class="empty">الفاتورة فارغة. اضغط «صرف» على أي صنف.</div>';
@@ -368,7 +368,7 @@
       '<div class="card" style="box-shadow:none;background:var(--surface-2)"><div class="small muted">المتاح</div><b style="color:' + (over ? 'var(--danger)' : 'var(--ok)') + '">' + sypTxt(avail) + '</b></div>' +
       '</div>' +
       '<div class="bar ' + (usedPct > 90 ? 'danger' : usedPct > 70 ? 'warn' : '') + '"><i style="width:' + usedPct + '%"></i></div>' +
-      '<div class="note" style="margin-top:6px">استُهلك ' + usedPct + '% من السقف · هاتف: <span class="mono">' + ph.phone + '</span></div>' +
+      '<div class="note" style="margin-top:6px">استُهلك ' + usedPct + '% من السقف · هاتف: <span class="mono">' + T(ph.phone) + '</span></div>' +
       '<div class="sep"></div>' +
       '<div class="table-wrap"><table><thead><tr><th>الصنف</th><th>الكمية</th><th>البونص</th><th>الإجمالي</th><th></th></tr></thead><tbody>' + lines + '</tbody></table></div>' +
       '<div class="sep"></div>' +
@@ -379,8 +379,8 @@
       '<button class="btn primary" style="margin-top:12px" type="button" data-act="wh-submit"' + (wh.lines.length && !over ? '' : ' disabled') + '>تثبيت أمر التوزيع</button>' +
       '</div>' +
       '<div><div class="card"><h3>خطوط التوزيع</h3><p class="sub">تُوزَّع أوامر اليوم على أقرب خط.</p><div class="sep"></div>' +
-      D.routes.map(r => '<div class="stat-line" style="flex-direction:column;align-items:stretch;gap:2px"><div style="display:flex;justify-content:space-between"><b class="small">' + r.id + ' — ' + r.name + '</b><span class="badge mute">' + r.status + '</span></div>' +
-        '<span class="note">' + r.driver + ' · ' + r.vehicle + ' · ' + r.stops + ' نقاط</span></div>').join('') + '</div>' +
+      D.routes.map(r => '<div class="stat-line" style="flex-direction:column;align-items:stretch;gap:2px"><div style="display:flex;justify-content:space-between"><b class="small">' + T(r.id + ' — ' + r.name) + '</b><span class="badge mute">' + T(r.status) + '</span></div>' +
+        '<span class="note">' + T(r.driver + ' · ' + r.vehicle + ' · ' + r.stops + ' نقاط') + '</span></div>').join('') + '</div>' +
       '<div class="card" style="margin-top:14px"><h3>أوامر هذه الجلسة</h3><div class="sep"></div>' + orders + '</div></div></div>';
   }
 
@@ -392,7 +392,7 @@
       '<button type="button" data-act="clinic-patient" data-id="' + p.id + '" style="text-align:right;width:100%;cursor:pointer;border:1px solid ' +
       (p.id === c.patientId ? 'var(--brand)' : 'var(--line)') + ';background:' + (p.id === c.patientId ? 'var(--brand-soft)' : 'var(--surface)') +
       ';border-radius:10px;padding:8px 10px;margin-bottom:6px;color:inherit">' +
-      '<b class="small">' + (c.full ? p.name : p.masked) + '</b><div class="note">' + p.id + ' · ' + p.age + ' سنة · ' + p.gov + '</div></button>').join('');
+      '<b class="small">' + T(c.full ? p.name : p.masked) + '</b><div class="note">' + T(p.id + ' · ' + p.age + ' سنة · ' + p.gov) + '</div></button>').join('');
 
     const facts = '<div class="grid g2">' +
       fact('رقم الملف', pat.id) + fact('العمر / الجنس', pat.age + ' سنة · ' + pat.sex) +
@@ -404,7 +404,7 @@
       : '<span class="badge ok">لا حساسية مسجلة</span>';
     const chronic = pat.chronic.map(x => '<span class="badge info">' + x + '</span>').join(' ');
 
-    const visits = pat.visits.map(v => '<div class="tl-item"><b>' + v.dx + '</b><time>' + fmtDate(v.date) + ' · ' + v.doctor + '</time><div class="note">الوصفة: ' + v.rx + '</div></div>').join('');
+    const visits = pat.visits.map(v => '<div class="tl-item"><b>' + T(v.dx) + '</b><time>' + T(fmtDate(v.date) + ' · ' + v.doctor) + '</time><div class="note">الوصفة: ' + T(v.rx) + '</div></div>').join('');
 
     const rxRows = c.rx.length ? c.rx.map((l, i) => {
       const d = state.drugs.find(x => x.id === l.drugId);
@@ -428,7 +428,7 @@
       '<div class="spacer"></div><span class="badge ' + (c.full ? 'ok' : 'mute') + '">' + (c.full ? 'صلاحية طبيب معالج' : 'عرض محدود') + '</span></div>' +
       '<div class="side-layout"><div>' +
       '<div class="card" style="margin-bottom:14px"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">' +
-      '<div><h3>' + (c.full ? pat.name : pat.masked) + '</h3><p class="sub">ملف ' + pat.id + ' · ' + pat.chronic.join(' · ') + '</p></div>' +
+      '<div><h3>' + T(c.full ? pat.name : pat.masked) + '</h3><p class="sub">ملف ' + T(pat.id + ' · ' + pat.chronic.join(' · ')) + '</p></div>' +
       '<div style="margin-inline-start:auto"><button class="btn sm" type="button" data-act="clinic-full">' + (c.full ? 'إخفاء البيانات الحساسة' : 'تفعيل صلاحية الوصول الكامل') + '</button></div></div>' +
       '<div class="sep"></div>' + facts +
       '<div class="sep"></div><div class="small muted" style="margin-bottom:4px">حساسية دوائية</div><div style="margin-bottom:8px">' + allergy + '</div>' +
@@ -480,7 +480,7 @@
 
     const sampleCard = l.sample
       ? '<div class="card" style="box-shadow:none;background:var(--surface-2)"><div style="display:flex;justify-content:space-between;align-items:center"><b class="mono">' + l.sample + '</b><span class="badge info">عينة مستلمة</span></div>' +
-      barcode(l.sample) + '<div class="note">' + l.samplePatient + ' · ' + l.sampleTest + '</div></div>'
+      barcode(l.sample) + '<div class="note">' + T(l.samplePatient + ' · ' + l.sampleTest) + '</div></div>'
       : '<div class="empty">لم تُولَّد عينة بعد.</div>';
 
     return '' +
@@ -490,7 +490,7 @@
       '<div class="grid g2">' +
       '<div class="card"><h3>استلام عينة</h3><p class="sub">توليد باركود وربطه بملف المريض.</p><div class="sep"></div>' +
       '<div class="grid g2"><div class="field"><label>المريض</label><select data-bind="lab-patient">' +
-      state.patients.map(p => '<option value="' + p.id + '"' + (p.id === l.patientId ? ' selected' : '') + '>' + p.masked + ' — ' + p.id + '</option>').join('') + '</select></div>' +
+      state.patients.map(p => '<option value="' + esc(p.id) + '"' + (p.id === l.patientId ? ' selected' : '') + '>' + T(p.masked + ' — ' + p.id) + '</option>').join('') + '</select></div>' +
       '<div class="field"><label>التحليل</label><select data-bind="lab-test">' +
       D.tests.map(t => '<option value="' + t.id + '"' + (t.id === l.testId ? ' selected' : '') + '>' + t.name + '</option>').join('') + '</select></div></div>' +
       '<button class="btn primary" style="margin-top:10px" type="button" data-act="lab-sample">توليد عينة وباركود</button>' +
@@ -509,7 +509,7 @@
       '<div style="border:1px solid var(--line);border-radius:12px;padding:16px">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><div><b>مخبر سوريا هيلث — تقرير تحاليل</b><div class="note">مشفى المواساة · دمشق</div></div>' +
       '<div class="note mono">' + (l.sample || 'LAB-—') + '</div></div>' +
-      '<div class="stat-line"><span>المريض</span><b>' + pat.masked + ' · ' + pat.id + '</b></div>' +
+      '<div class="stat-line"><span>المريض</span><b>' + T(pat.masked + ' · ' + pat.id) + '</b></div>' +
       (l.results.length ? l.results.map(r => '<div class="stat-line"><span>' + esc(r.test) + '</span><b>' + esc(r.value) + ' ' + esc(r.unit) + ' <span class="badge ' + FLAG[r.flag][0] + '">' + FLAG[r.flag][1] + '</span></b></div>').join('') : '<div class="empty">لا نتائج بعد.</div>') +
       '<div class="note" style="margin-top:10px">القيم المرجعية معتمدة على البروفايل المخبري التجريبي. هذا التقرير للعرض فقط.</div>' +
       '</div></div>';
@@ -532,7 +532,7 @@
     const fleet = t.vehicles.map(v => {
       const ox = Math.round(v.oxygen / 8 * 100);
       const cons = Object.keys(v.consumables).map(k => '<span class="batch">' + k + ': ' + v.consumables[k] + '</span>').join(' ');
-      return '<tr><td><b>' + v.name + '</b><div class="note">' + v.base + ' · ' + v.type + '</div></td>' +
+      return '<tr><td><b>' + T(v.name) + '</b><div class="note">' + T(v.base + ' · ' + v.type) + '</div></td>' +
         '<td style="min-width:150px"><div style="display:flex;align-items:center;gap:8px"><b>' + v.oxygen + '</b> أسطوانة' +
         '<div class="bar ' + (v.oxygen <= 1 ? 'danger' : v.oxygen <= 3 ? 'warn' : '') + '" style="flex:1"><i style="width:' + ox + '%"></i></div></div></td>' +
         '<td class="small">' + cons + '</td>' +
@@ -548,7 +548,7 @@
       '<div class="field"><label>النوع</label><select data-bind="ms-type">' + ['إسعافي', 'نقل مريض', 'عيادة متنقلة'].map(x => '<option' + (t.form.type === x ? ' selected' : '') + '>' + x + '</option>').join('') + '</select></div>' +
       '<div class="field"><label>من</label><input id="msFrom" value="' + esc(t.form.from) + '" placeholder="دمشق — المزة" data-bind="ms-from"></div>' +
       '<div class="field"><label>إلى</label><input id="msTo" value="' + esc(t.form.to) + '" placeholder="مشفى المواساة" data-bind="ms-to"></div>' +
-      '<div class="field"><label>المركبة</label><select data-bind="ms-vehicle">' + t.vehicles.map(v => '<option value="' + v.id + '"' + (t.form.vehicle === v.id ? ' selected' : '') + '>' + v.name + ' — ' + v.base + '</option>').join('') + '</select></div>' +
+      '<div class="field"><label>المركبة</label><select data-bind="ms-vehicle">' + t.vehicles.map(v => '<option value="' + esc(v.id) + '"' + (t.form.vehicle === v.id ? ' selected' : '') + '>' + T(v.name + ' — ' + v.base) + '</option>').join('') + '</select></div>' +
       '<div class="field"><label>الأولوية</label><select data-bind="ms-priority">' + ['عادية', 'حرجة'].map(x => '<option' + (t.form.priority === x ? ' selected' : '') + '>' + x + '</option>').join('') + '</select></div>' +
       '</div><button class="btn primary" style="margin-top:10px" type="button" data-act="mission-new">إطلاق المهمة</button></div>' +
       '<div class="kanban">' + cols + '</div>' +
@@ -576,8 +576,8 @@
     const rows = list.map(d => {
       const w = warrantyOf(d);
       const maintDays = daysTo(d.maint);
-      return '<tr><td><b>' + d.name + '</b><div class="note mono">' + d.serial + '</div></td>' +
-        '<td class="small">' + d.client + '</td>' +
+      return '<tr><td><b>' + T(d.name) + '</b><div class="note mono">' + T(d.serial) + '</div></td>' +
+        '<td class="small">' + T(d.client) + '</td>' +
         '<td>' + (w.active ? '<span class="badge ok">سارية</span><div class="note">حتى ' + w.end.toISOString().slice(0, 10) + '</div>' : '<span class="badge danger">منتهية</span><div class="note">بدأت ' + d.start + '</div>') + '</td>' +
         '<td><span class="badge ' + (d.sla <= 8 ? 'ok' : d.sla <= 24 ? 'info' : 'warn') + '">' + d.sla + ' ساعة</span></td>' +
         '<td class="small">' + d.maint + '<div class="note">' + (maintDays < 0 ? 'متأخرة ' + Math.abs(maintDays) + ' يوم' : 'بعد ' + maintDays + ' يوم') + '</div></td>' +
@@ -612,8 +612,8 @@
   /* ---------------- audit drawer ---------------- */
   function renderAudit() {
     const items = state.audit.slice().reverse().map(a =>
-      '<div class="audit-item"><div class="t"><span>' + a.id + ' · ' + a.module + '</span><span>' + fmtTime(a.ts) + '</span></div>' +
-      '<b>' + a.action + '</b><div class="note">' + esc(a.detail) + '</div>' +
+      '<div class="audit-item"><div class="t"><span>' + T(a.id + ' · ' + a.module) + '</span><span>' + fmtTime(a.ts) + '</span></div>' +
+      '<b>' + T(a.action) + '</b><div class="note">' + T(a.detail) + '</div>' +
       '<div class="note mono">hash ' + a.hash + ' ← prev ' + a.prev + (a.pending ? ' · بانتظار المزامنة' : '') + '</div></div>').join('');
     $('#drawer').innerHTML =
       '<div class="drawer-head"><b>سجل التدقيق الطبي</b><span class="pill">' + state.audit.length + '</span>' +
