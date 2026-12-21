@@ -165,7 +165,7 @@
     const opts = d.batches.map(b => {
       const dead = daysTo(b.exp) < 0;
       return '<option value="' + esc(b.no) + '"' + (batch && batch.no === b.no ? ' selected' : '') + (dead ? ' disabled' : '') + '>' +
-        T(esc(b.no) + ' — ينتهي ' + esc(b.exp) + ' — متاح ' + esc(b.qty) + ' علبة' + (dead ? ' (منتهي — محظور)' : '')) + '</option>';
+        T(b.no + ' — ينتهي ' + b.exp + ' — متاح ' + b.qty + ' علبة' + (dead ? ' (منتهي — محظور)' : '')) + '</option>';
     }).join('');
     host.innerHTML = modal('صرف دواء — ' + T(d.brand),
       '<div class="grid g2">' +
@@ -316,7 +316,7 @@
   function alternatives(d) {
     const alts = state.drugs.filter(x => x.active === d.active && x.id !== d.id);
     if (!alts.length) return '<span class="small muted">لا يوجد بديل مسجّل لنفس المادة الفعالة.</span>';
-    return '<div class="small" style="margin-bottom:6px"><b>بدائل بنفس المادة الفعالة «' + d.active + '»</b></div><div class="alt-list">' +
+    return '<div class="small" style="margin-bottom:6px"><b>' + T('بدائل بنفس المادة الفعالة «' + d.active + '»') + '</b></div><div class="alt-list">' +
       alts.map(a => '<div class="alt-item"><b>' + T(a.brand) + '</b><span class="muted">' + T(a.mfr + ' · ' + a.strength) + '</span>' + price(a.price) +
         '<button class="btn sm" type="button" data-act="disp-open" data-id="' + a.id + '">صرف</button></div>').join('') + '</div>';
   }
@@ -621,6 +621,7 @@
       '<button class="btn sm" type="button" data-act="audit-close">إغلاق</button></div>' +
       '<div class="drawer-body">' + (items || '<div class="empty">لا قيود بعد. نفّذ أي عملية في أي حزمة.</div>') +
       '<div class="note" style="margin-top:10px">كل قيد يحتوي هاش القيد السابق؛ أي تعديل أو حذف يكسر السلسلة. السجل في النظام الحقيقي append-only على مستوى قاعدة البيانات.</div></div>';
+    flushSlots($('#drawer'));
   }
 
   /* ---------------- actions ---------------- */
