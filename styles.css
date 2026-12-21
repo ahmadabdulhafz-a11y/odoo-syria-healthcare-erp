@@ -122,7 +122,8 @@ th{text-align:right;font-size:11.5px;color:var(--muted);font-weight:600;padding:
 td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
 tr:last-child td{border-bottom:0}
 tbody tr:hover{background:var(--surface-2)}
-.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px;scrollbar-width:thin}
+.table-wrap table{min-width:100%}
 .field{display:flex;flex-direction:column;gap:5px}
 .field label{font-size:11.5px;color:var(--muted);font-weight:600}
 .field input,.field select,.field textarea{
@@ -226,6 +227,12 @@ tbody tr:hover{background:var(--surface-2)}
   main{padding:0}
   .view{display:none !important}
   .view.active{display:block !important}
+}
+@media (max-width:1400px){
+  table{font-size:12.5px}
+  th,td{padding:7px 6px}
+  .side-layout{grid-template-columns:minmax(0,1fr) 300px}
+  .batch{font-size:10.5px}
 }
 @media (max-width:1080px){
   .g4{grid-template-columns:repeat(2,minmax(0,1fr))}
