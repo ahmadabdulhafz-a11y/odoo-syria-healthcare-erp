@@ -77,15 +77,15 @@ window.DATA = {
        {date:"2026-11-27", doctor:"د. رنا العلي", dx:"قصور درقية — ضبط الجرعة", rx:"ليفوثيروكسين"}]}
   ],
   tests: [
-    {id:"t1", name:"خضاب الدم Hb", unit:"غ/دل", low:12, high:16, critLow:7, critHigh:20},
-    {id:"t2", name:"كريات الدم البيضاء WBC", unit:"10³/µL", low:4, high:11, critLow:2, critHigh:30},
-    {id:"t3", name:"سكر صائم", unit:"mg/dL", low:70, high:100, critLow:50, critHigh:400},
-    {id:"t4", name:"الهيموغلوبين السكري HbA1c", unit:"%", low:4, high:5.7, critLow:3, critHigh:10},
-    {id:"t5", name:"كرياتينين", unit:"mg/dL", low:0.6, high:1.3, critLow:0.2, critHigh:4},
-    {id:"t6", name:"بوتاسيوم", unit:"mmol/L", low:3.5, high:5.1, critLow:2.5, critHigh:6.5},
-    {id:"t7", name:"إنزيمات الكبد ALT", unit:"U/L", low:7, high:56, critLow:1, critHigh:500},
-    {id:"t8", name:"CRP", unit:"mg/L", low:0, high:5, critLow:0, critHigh:100},
-    {id:"t9", name:"هرمون الغدة الدرقية TSH", unit:"mIU/L", low:0.4, high:4, critLow:0.05, critHigh:20}
+    {id:'t1', name:'سكر الدم', unit:'mg/dL', low:70, high:110, critLow:50, critHigh:450},
+    {id:'t2', name:'خضاب الدم Hb', unit:'غ/دل', low:12, high:16, critLow:7, critHigh:20},
+    {id:'t3', name:'كريات الدم البيضاء WBC', unit:'10³/µL', low:4, high:11, critLow:2, critHigh:30},
+    {id:'t4', name:'الهيموغلوبين السكري HbA1c', unit:'%', low:4, high:5.7, critLow:3, critHigh:10},
+    {id:'t5', name:'كرياتينين', unit:'mg/dL', low:0.6, high:1.3, critLow:0.2, critHigh:4},
+    {id:'t6', name:'بوتاسيوم', unit:'mmol/L', low:3.5, high:5.1, critLow:2.5, critHigh:6.5},
+    {id:'t7', name:'إنزيمات الكبد ALT', unit:'U/L', low:7, high:56, critLow:1, critHigh:500},
+    {id:'t8', name:'CRP', unit:'mg/L', low:0, high:5, critLow:0, critHigh:100},
+    {id:'t9', name:'هرمون الغدة الدرقية TSH', unit:'mIU/L', low:0.4, high:4, critLow:0.05, critHigh:20}
   ],
   vehicles: [
     {id:"AMB-11", name:"إسعاف 11", base:"دمشق", type:"إسعافي", oxygen:6, consumables:{أقنعة:24, محاليل:18, ضمادات:40}},
