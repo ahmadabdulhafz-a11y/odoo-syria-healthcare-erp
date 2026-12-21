@@ -43,6 +43,27 @@
   const fmtDate = d => new Date(d).toLocaleDateString('ar-EG', { day: '2-digit', month: 'short', year: 'numeric' });
   const fmtTime = d => new Date(d).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
 
+  /* text slots: dynamic text is injected as real text nodes, never parsed as HTML */
+  const __slots = [];
+  function T(v) { const i = __slots.length; __slots.push(v == null ? '' : String(v)); return '\u0001' + i + '\u0001'; }
+  function flushSlots(root) {
+    if (!root) return;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) { if (walker.currentNode.nodeValue.indexOf('\u0001') >= 0) nodes.push(walker.currentNode); }
+    nodes.forEach(function (node) {
+      const parts = node.nodeValue.split(/(\u0001\d+\u0001)/);
+      const frag = document.createDocumentFragment();
+      parts.forEach(function (p) {
+        const m = p.match(/^\u0001(\d+)\u0001$/);
+        if (m) frag.appendChild(document.createTextNode(__slots[Number(m[1])] || ''));
+        else if (p) frag.appendChild(document.createTextNode(p));
+      });
+      node.parentNode.replaceChild(frag, node);
+    });
+    __slots.length = 0;
+  }
+
   function hash(s) {
     let x = 2166136261;
     for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 16777619); }
@@ -107,6 +128,7 @@
     document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + state.view));
     const host = document.getElementById('view-' + state.view);
     host.innerHTML = VIEWS[state.view]();
+    flushSlots(host);
     const item = NAV.find(n => n.id === state.view);
     if (item) $('#crumb').innerHTML = item.label + '<small>' + item.crumb + '</small>';
     buildNav();
@@ -131,7 +153,7 @@
 
   function renderModal() {
     const host = $('#modalHost');
-    if (state.modalHTML) { host.innerHTML = state.modalHTML; return; }
+    if (state.modalHTML) { host.innerHTML = state.modalHTML; flushSlots(host); return; }
     if (!state.pharmacy.dispense) { host.innerHTML = ''; return; }
     const st = state.pharmacy.dispense;
     const d = state.drugs.find(x => x.id === st.id);
@@ -142,10 +164,10 @@
     const unitPrice = st.unit === 'box' ? d.price : d.price / stripsPerBox;
     const opts = d.batches.map(b => {
       const dead = daysTo(b.exp) < 0;
-      return '<option value="' + b.no + '"' + (batch && batch.no === b.no ? ' selected' : '') + (dead ? ' disabled' : '') + '>' +
-        b.no + ' — ينتهي ' + b.exp + ' — متاح ' + b.qty + ' علبة' + (dead ? ' (منتهي — محظور)' : '') + '</option>';
+      return '<option value="' + esc(b.no) + '"' + (batch && batch.no === b.no ? ' selected' : '') + (dead ? ' disabled' : '') + '>' +
+        T(b.no + ' — ينتهي ' + b.exp + ' — متاح ' + b.qty + ' علبة' + (dead ? ' (منتهي — محظور)' : '')) + '</option>';
     }).join('');
-    host.innerHTML = modal('صرف دواء — ' + d.brand,
+    host.innerHTML = modal('صرف دواء — ' + T(d.brand),
       '<div class="grid g2">' +
       '<div class="field"><label>الدفعة (FEFO — الأقرب انتهاءً أولًا)</label><select data-bind="disp-batch">' + opts + '</select></div>' +
       '<div class="field"><label>وحدة الصرف</label><select data-bind="disp-unit">' +
@@ -160,6 +182,7 @@
       '<button class="btn primary" type="button" data-act="disp-add">أضف إلى الفاتورة</button>' +
       '<button class="btn ghost" type="button" data-act="modal-close">إلغاء</button></div>'
     );
+    flushSlots(host);
   }
 
   /* ---------------- VIEW: overview ---------------- */
@@ -248,11 +271,11 @@
 
     const rows = list.map(d => {
       const alt = p.alt === d.id ? '<tr class="alt-row"><td colspan="7">' + alternatives(d) + '</td></tr>' : '';
-      const chips = d.batches.map(b => '<span class="batch ' + expClass(b.exp) + '" title="الدفعة ' + b.no + ' — ' + b.qty + ' علبة — تنتهي ' + b.exp + '">' + b.no + ' · ' + b.qty + ' · ' + expTxt(b.exp) + '</span>').join(' ');
+      const chips = d.batches.map(b => '<span class="batch ' + expClass(b.exp) + '">' + T(b.no + ' · ' + b.qty + ' · ' + expTxt(b.exp)) + '</span>').join(' ');
       return '<tr>' +
-        '<td><div class="drug"><b>' + d.brand + ' ' + (d.rx ? '<span class="badge mute" style="font-weight:600">وصفة</span>' : '') + '</b><span>' + d.active + ' · ' + d.strength + '</span></div></td>' +
-        '<td class="small">' + d.form + '<br><span class="muted">' + d.perBox + ' وحدة/علبة</span></td>' +
-        '<td class="small">' + d.mfr + '</td>' +
+        '<td><div class="drug"><b>' + T(d.brand) + ' ' + (d.rx ? '<span class="badge mute" style="font-weight:600">وصفة</span>' : '') + '</b><span>' + T(d.active + ' · ' + d.strength) + '</span></div></td>' +
+        '<td class="small">' + T(d.form) + '<br><span class="muted">' + T(d.perBox + ' وحدة/علبة') + '</span></td>' +
+        '<td class="small">' + T(d.mfr) + '</td>' +
         '<td>' + price(d.price) + '</td>' +
         '<td class="small"><div style="display:flex;flex-wrap:wrap;gap:3px;max-width:230px">' + chips + '</div></td>' +
         '<td><b>' + drugQty(d) + '</b></td>' +
@@ -294,7 +317,7 @@
     const alts = state.drugs.filter(x => x.active === d.active && x.id !== d.id);
     if (!alts.length) return '<span class="small muted">لا يوجد بديل مسجّل لنفس المادة الفعالة.</span>';
     return '<div class="small" style="margin-bottom:6px"><b>بدائل بنفس المادة الفعالة «' + d.active + '»</b></div><div class="alt-list">' +
-      alts.map(a => '<div class="alt-item"><b>' + a.brand + '</b><span class="muted">' + a.mfr + ' · ' + a.strength + '</span>' + price(a.price) +
+      alts.map(a => '<div class="alt-item"><b>' + T(a.brand) + '</b><span class="muted">' + T(a.mfr + ' · ' + a.strength) + '</span>' + price(a.price) +
         '<button class="btn sm" type="button" data-act="disp-open" data-id="' + a.id + '">صرف</button></div>').join('') + '</div>';
   }
 
