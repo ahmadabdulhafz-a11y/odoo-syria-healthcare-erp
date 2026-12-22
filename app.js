@@ -214,36 +214,39 @@
     return '' +
       '<div class="view-head">' +
       '<div><h1>نواة صحية موحدة للسوق السوري</h1>' +
-      '<p>syria_health_core فوق Odoo 18 CE: تسعير مزدوج لحظي، عمل بلا اتصال مع مزامنة مشفرة، سجل تدقيق طبي غير قابل للمسح، وبوابة API محمية بـ HMAC/Bearer Token. الحزم الست تُبنى فوق نفس النواة.</p></div>' +
+      '<p>syria_health_core فوق Odoo 18 CE: تسعير مزدوج لحظي، طابور مزامنة مشفّر للعمليات بعد انقطاع الاتصال، سجل تدقيق طبي append-only بسلسلة هاش، وبوابة API محمية بـ HMAC/Bearer Token. الحزم الست تُبنى فوق نفس النواة.</p></div>' +
       '<div class="spacer"></div><span class="badge ok">Odoo 18 CE</span> <span class="badge info">Docker</span>' +
       '</div>' +
       '<div class="grid g4">' +
       kpi(state.drugs.length, 'صنف دوائي في الدليل', 'مادة فعالة + بدائل') +
       kpi(soon, 'دفعة قاربت الانتهاء', 'خلال 120 يومًا') +
       kpi(nf(stockValue / 1e6) + ' مليون ل.س', 'قيمة المخزون', usdTxt(stockValue)) +
-      kpi(state.patients.length, 'ملفات مرضى', 'مشفّرة ومعزولة') +
+      kpi(state.patients.length, 'ملفات مرضى', 'حقول معرِّفة مشفّرة + عزل صلاحيات') +
       '</div>' +
       '<div class="grid g2" style="margin-top:14px">' +
       '<div class="card"><h3>المعمارية</h3><p class="sub">كل حزمة ترث النواة، ولا تكتب أي منطق مالي أو أمني خاص بها.</p>' +
       '<div class="sep"></div><div class="arch">' +
       '<div class="arch-core">' +
       '<div class="item">تسعير مزدوج<br><span class="mono">SYP / USD</span></div>' +
-      '<div class="item">عمل بلا اتصال<br><span class="mono">Offline-first</span></div>' +
-      '<div class="item">سجل تدقيق طبي<br><span class="mono">Immutable</span></div>' +
+      '<div class="item">مزامنة بعد الانقطاع<br><span class="mono">Sync Queue</span></div>' +
+      '<div class="item">سجل تدقيق append-only<br><span class="mono">Hash Chain</span></div>' +
       '<div class="item">بوابة API<br><span class="mono">HMAC / Bearer</span></div>' +
       '</div>' +
       '<div class="arch-flow">▲ تعمل فوقها الحزم الست ▲</div>' +
       '<div class="arch-core" style="background:var(--surface-2);border-style:solid">' +
-      '<div class="item">PostgreSQL 16<br><span class="mono">نسخ احتياطي مشفر</span></div>' +
-      '<div class="item">Odoo 18 CE<br><span class="mono">Python 3.12</span></div>' +
+      '<div class="item">PostgreSQL 16<br><span class="mono">نسخ AES-256</span></div>' +
+      '<div class="item">Odoo 18 CE<br><span class="mono">Python 3</span></div>' +
       '<div class="item">Docker Compose<br><span class="mono">مستخدم غير جذري</span></div>' +
       '<div class="item">RBAC + Audit<br><span class="mono">صلاحيات معزولة</span></div>' +
-      '</div></div></div>' +
-      '<div class="card"><h3>بوابة API</h3><p class="sub">نقاط النهاية تعمل بـ JSON-RPC/REST وتوقيع HMAC. هذه المعاينة لا تحتوي أي مفتاح حقيقي.</p>' +
+      '</div></div>' +
+      '<div class="note" style="margin-top:10px">كل بند في هذه الكروت منفّذ في كود الحزمة، وحدود التنفيذ الموثّقة (تشفير على مستوى الحقل لا القرص، وصلاحية مالك قاعدة البيانات على الـtrigger) مذكورة في SECURITY.md §١٠.</div></div>' +
+      '<div class="card"><h3>بوابة API</h3><p class="sub">نقاط النهاية REST/JSON بتوقيع HMAC إلزامي على كل طلب. هذه المعاينة لا تحتوي أي مفتاح حقيقي.</p>' +
       '<div class="sep"></div>' +
-      '<div class="api-row"><span class="m">GET</span><span class="mono">/api/v1/drugs?active=paracetamol</span></div>' +
-      '<div class="api-row"><span class="m">POST</span><span class="mono">/api/v1/prescriptions</span></div>' +
-      '<div class="api-row"><span class="m">POST</span><span class="mono">/api/v1/stock/sync</span></div>' +
+      '<div class="api-row"><span class="m">POST</span><span class="mono">/api/v1/ping</span><span class="note" style="margin-inline-start:auto">فحص الاتصال</span></div>' +
+      '<div class="api-row"><span class="m">POST</span><span class="mono">/api/v1/pricing/rate</span><span class="note" style="margin-inline-start:auto">سعر الصرف المعتمد</span></div>' +
+      '<div class="api-row"><span class="m">POST</span><span class="mono">/api/v1/sync/push</span><span class="note" style="margin-inline-start:auto">رفع دفعة مزامنة</span></div>' +
+      '<div class="api-row"><span class="m">POST</span><span class="mono">/api/v1/sync/pull</span><span class="note" style="margin-inline-start:auto">سحب التغييرات</span></div>' +
+      '<div class="api-row"><span class="m">POST</span><span class="mono">/api/v1/audit/verify</span><span class="note" style="margin-inline-start:auto">فحص سلسلة التدقيق</span></div>' +
       '<div style="display:flex;gap:8px;align-items:center;margin:10px 0"><button class="btn" type="button" data-act="token">ولّد توكن تجريبي</button><span class="note">صالح 15 دقيقة</span></div>' +
       '<div class="token-box" id="tokenBox">— لم يُولَّد توكن بعد —</div>' +
       '<div class="note" style="margin-top:8px">التوقيع الحقيقي يحدث على السيرفر؛ المفتاح يُقرأ من <span class="mono">.env</span> ولا يظهر في الواجهة أبدًا.</div>' +
