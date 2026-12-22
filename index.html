@@ -10,7 +10,8 @@
 </head>
 <body>
 <div class="app">
-  <aside class="sidebar">
+  <aside class="sidebar" id="sidebar">
+    <button class="btn sm sidebar-close" id="navClose" type="button" aria-label="إغلاق القائمة">✕</button>
     <div class="brand">
       <div class="brand-mark">SH</div>
       <div>
@@ -30,6 +31,7 @@
 
   <div class="content">
     <header class="topbar">
+      <button class="btn ghost nav-toggle" id="navToggle" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="فتح القائمة">☰</button>
       <div class="crumb" id="crumb">النواة الصحية</div>
       <div class="topbar-actions">
         <div class="rate">
@@ -39,7 +41,7 @@
         </div>
         <button class="btn ghost" id="offlineBtn" data-act="offline" type="button">الوضع: متصل</button>
         <button class="btn" data-act="audit" type="button">سجل التدقيق <span class="pill" id="auditCount">0</span></button>
-        <button class="btn ghost" data-act="theme" type="button" aria-label="تبديل الوضع الليلي">◐</button>
+        <button class="btn ghost" data-act="theme" type="button" aria-label="تبديل الوضع الليلي">◐<span class="theme-lbl"> الوضع الليلي</span></button>
       </div>
     </header>
 
@@ -59,6 +61,7 @@
   </div>
 </div>
 
+<div class="nav-scrim" id="navScrim"></div>
 <div id="modalHost"></div>
 <div class="drawer" id="drawer" aria-hidden="true"></div>
 <div id="toasts"></div>
