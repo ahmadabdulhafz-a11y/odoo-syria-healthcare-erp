@@ -124,6 +124,18 @@
     ).join('');
   }
 
+  /* mobile: off-canvas nav */
+  function setNav(open) {
+    const sb = document.getElementById('sidebar');
+    const sc = document.getElementById('navScrim');
+    const tg = document.getElementById('navToggle');
+    if (!sb) return;
+    sb.classList.toggle('open', !!open);
+    if (sc) sc.classList.toggle('show', !!open);
+    if (tg) tg.setAttribute('aria-expanded', open ? 'true' : 'false');
+    document.body.classList.toggle('nav-open', !!open);
+  }
+
   function render() {
     document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + state.view));
     const host = document.getElementById('view-' + state.view);
@@ -348,6 +360,8 @@
 
     const subtotal = wh.lines.reduce((s, l) => { const d = state.drugs.find(x => x.id === l.drugId); return s + d.price * l.qty; }, 0);
     const bonusBoxes = wh.lines.reduce((s, l) => s + bonusOf(l.qty), 0);
+    const VAT = 0.07;
+    const vatAmt = Math.round(subtotal - subtotal / (1 + VAT));
     const over = subtotal > avail;
 
     const orders = state.orders.length ? state.orders.map(o =>
@@ -367,14 +381,19 @@
       '<div class="card" style="box-shadow:none;background:var(--surface-2)"><div class="small muted">المستحق الحالي</div><b>' + sypTxt(ph.used) + '</b></div>' +
       '<div class="card" style="box-shadow:none;background:var(--surface-2)"><div class="small muted">المتاح</div><b style="color:' + (over ? 'var(--danger)' : 'var(--ok)') + '">' + sypTxt(avail) + '</b></div>' +
       '</div>' +
+      '<div style="margin-top:14px">' +
       '<div class="bar ' + (usedPct > 90 ? 'danger' : usedPct > 70 ? 'warn' : '') + '"><i style="width:' + usedPct + '%"></i></div>' +
-      '<div class="note" style="margin-top:6px">استُهلك ' + usedPct + '% من السقف · هاتف: <span class="mono">' + T(ph.phone) + '</span></div>' +
+      '<div class="note bar-note"><span>استُهلك <bdi>' + usedPct + '%</bdi> من سقف الائتمان</span>' +
+      '<span>هاتف الصيدلية: <span class="mono">' + T(ph.phone) + '</span></span></div>' +
+      '</div>' +
       '<div class="sep"></div>' +
       '<div class="table-wrap"><table><thead><tr><th>الصنف</th><th>الكمية</th><th>البونص</th><th>الإجمالي</th><th></th></tr></thead><tbody>' + lines + '</tbody></table></div>' +
       '<div class="sep"></div>' +
-      '<div class="stat-line"><span>قيمة الأصناف</span><span>' + price(subtotal) + '</span></div>' +
+      '<div class="stat-line"><span>قيمة الأصناف (تشمل الضريبة)</span><span>' + price(subtotal) + '</span></div>' +
+      '<div class="stat-line"><span>منها ضريبة قيمة مضافة <bdi>7%</bdi></span><span>' + price(vatAmt) + '</span></div>' +
       '<div class="stat-line"><span>علب بونص مجانية</span><span>' + bonusBoxes + ' علبة</span></div>' +
       '<div class="total"><span>الصافي المستحق</span><span>' + price(subtotal) + '</span></div>' +
+      '<div class="note">الأسعار المعروضة تشمل ضريبة القيمة المضافة <bdi>7%</bdi>؛ الضريبة مستخرجة من الإجمالي وليست مضافة عليه.</div>' +
       (over ? '<div class="alert" style="margin-top:10px">المبلغ يتجاوز الائتمان المتاح بـ ' + sypTxt(subtotal - avail) + '. خفّض الكميات أو حصّل دفعة أولًا.</div>' : '') +
       '<button class="btn primary" style="margin-top:12px" type="button" data-act="wh-submit"' + (wh.lines.length && !over ? '' : ' disabled') + '>تثبيت أمر التوزيع</button>' +
       '</div>' +
@@ -626,7 +645,7 @@
 
   /* ---------------- actions ---------------- */
   const ACTIONS = {
-    nav: p => { state.view = p.view; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); },
+    nav: p => { state.view = p.view; setNav(false); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); },
     theme: () => {
       const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
       document.documentElement.setAttribute('data-theme', cur);
@@ -875,13 +894,20 @@
   });
   document.addEventListener('input', onField);
   document.addEventListener('change', onField);
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { state.dispense = null; state.modalHTML = null; render(); } });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { setNav(false); state.dispense = null; state.modalHTML = null; render(); } });
 
   function init() {
     try {
       const th = localStorage.getItem('sh-theme');
       if (th) document.documentElement.setAttribute('data-theme', th);
     } catch (e) { }
+    const tg = document.getElementById('navToggle');
+    if (tg) tg.addEventListener('click', function () { setNav(!document.getElementById('sidebar').classList.contains('open')); });
+    const nc = document.getElementById('navClose');
+    if (nc) nc.addEventListener('click', function () { setNav(false); });
+    const sc = document.getElementById('navScrim');
+    if (sc) sc.addEventListener('click', function () { setNav(false); });
+    window.addEventListener('resize', function () { if (window.innerWidth > 767) setNav(false); });
     const r = $('#rate');
     if (r) r.addEventListener('input', function () { state.rate = Number(r.value) || D.rate; render(); });
     log('النواة', 'تهيئة الجلسة', 'تحميل دليل الأدوية والحزم الست — بيانات تجريبية');
